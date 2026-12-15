@@ -48,6 +48,7 @@
   .views a { text-decoration: none; color: var(--foreground); font-weight: 600; padding: var(--space-2, 8px) 0; border-bottom: 3px solid transparent; margin-bottom: -1px; }
   .views a:hover { color: var(--spii-2b-ink); } .views a[aria-current="page"] { color: var(--spii-2b-ink); border-bottom-color: var(--spii-2b-ink); }
   .views .ext { margin-left: auto; font-weight: 500; color: var(--muted-foreground); }
+  .provider-route { display: inline-block; font-weight: 600; color: var(--spii-2b-ink); }
   .jacket-foot { max-width: 1200px; margin: var(--space-6, 32px) auto; padding: var(--space-4, 16px) var(--space-5, 24px) 0; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted-foreground); }
   .jacket-foot p { max-width: 90ch; }
 </style>
@@ -60,12 +61,14 @@
     <div>
       <span class="kicker">Tool · SPII 2B</span>
       <h1>Mapping of Infrastructures &amp; Infrastructure development projects</h1>
-      <p class="lede">Describe an Open Science infrastructure and place it on the research landscape (<a href="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/">SPII 2A</a>). From each description, go on to the <a href="https://surf-ori.github.io/spii-1b-principles-alignment-tool/">principles (1B)</a> and the <a href="https://surf-ori.github.io/spii-3b-toolbox-shared-tools/">interoperability check (3B)</a>.</p>
+      <p class="lede"><b>For researchers:</b> find Open Science services along the stages of research (the landscape of <a href="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/">SPII 2A</a>). <b>For infrastructure providers:</b> describe your infrastructure and place it on the landscape, then align it to the <a href="https://surf-ori.github.io/spii-1b-principles-alignment-tool/">principles (1B)</a> and assess its <a href="https://surf-ori.github.io/spii-3b-toolbox-shared-tools/">interoperability (3B)</a>.</p>
+      <p><a class="provider-route" href="providers/">I provide an infrastructure: the three steps →</a></p>
     </div>
   </div>
   <nav class="views" aria-label="This tool">
     <a href="#" data-view="catalogue">Landscape</a>
     <a href="#add" data-view="add">Describe your infrastructure</a>
+    <a href="providers/">For infrastructure providers</a>
     <a class="ext" href="https://github.com/surf-ori/spii-2b-infrastructure-mapping/tree/main/data">Inventory (112 components)</a>
   </nav>
 </div>

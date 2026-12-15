@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="2b">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPII for infrastructure providers</title>
+<meta name="description" content="Three steps for an Open Science infrastructure: describe it (visible in EOSC), align it to the principles (governed and sustainable), assess its interoperability (frictionless).">
+<link rel="icon" type="image/svg+xml" href="https://surf-ori.github.io/spii-design-system/assets/favicon.svg">
+<link rel="stylesheet" href="https://surf-ori.github.io/spii-design-system/spii.css">
+<script src="https://surf-ori.github.io/spii-design-system/spii-nav.js"></script>
+<script src="https://surf-ori.github.io/spii-design-system/spii-journey.js"></script>
+<script src="https://surf-ori.github.io/spii-design-system/spii-export.js"></script>
+<style>
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); margin: 0; }
+  h1, h2, h3 { font-family: var(--font-heading); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+  .kicker { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--spii-2b-ink); }
+  h1 { margin: 8px 0 12px; font-size: clamp(26px, 3.6vw, 36px); }
+  .lede { color: var(--muted-foreground); max-width: 75ch; margin: 0 0 8px; font-size: 17px; }
+  .back { margin: 0 0 24px; }
+  .routes { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; counter-reset: route; }
+  .route { display: flex; flex-direction: column; background: var(--card, var(--background)); border: 1px solid var(--border); border-radius: 14px; padding: 20px; border-top: 6px solid var(--c); }
+  .route[data-deliverable="2b"] { --c: var(--spii-2b, #E8702A); } .route[data-deliverable="1b"] { --c: var(--spii-1b, #52247D); } .route[data-deliverable="3b"] { --c: var(--spii-3b, #145F8C); }
+  .route .n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: #fff; font-weight: 700; margin-right: 8px; flex: none; }
+  .route h2 { display: flex; align-items: center; font-size: 20px; margin: 0 0 4px; }
+  .route .goal { font-weight: 600; color: var(--muted-foreground); margin: 0 0 12px; }
+  .route p { margin: 0 0 10px; }
+  .route ul { margin: 0 0 12px; padding-left: 20px; }
+  .route .tool { font-size: 13px; color: var(--muted-foreground); }
+  .route .actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+  .route .done { display: none; font-size: 12px; font-weight: 700; color: var(--success, #1F7A4D); margin-left: auto; }
+  .route.is-done .done { display: inline; }
+  /* the GORC mini-card: which elements of a research commons this step is about */
+  .gorc-mini { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--muted); border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; }
+  .gorc-mini .hive:empty { display: none; }
+  .gorc-mini .hive:empty + .names { grid-column: 1 / -1; }
+  .gorc-mini .names { font-size: 13px; margin: 0; }
+  .gorc-mini .names b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted-foreground); margin-bottom: 2px; }
+  .gorc-mini .names .sec { color: var(--muted-foreground); }
+  .btn { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); text-decoration: none; color: var(--foreground); font-weight: 600; background: var(--background); }
+  .btn-primary { background: var(--c, var(--accent-solid)); border-color: var(--c, var(--accent-solid)); color: #fff; }
+  .btn:focus-visible { outline: 3px solid var(--c, var(--ring)); outline-offset: 2px; }
+  .after { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 14px; max-width: 90ch; }
+  @media (max-width: 560px) { .wrap { padding: 24px 16px; } .gorc-mini { grid-template-columns: 84px minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div id="journey" hidden></div>
+<main class="wrap">
+  <span class="kicker">SPII · For infrastructure providers</span>
+  <h1>Make your infrastructure part of a connected Open Science infrastructure</h1>
+  <p class="lede">Three steps, in any order, each in its own tool. Your work is saved in your browser as you go, and each tool exports the same joint summary (Word, PDF, Markdown or JSON) of all three.</p>
+  <p class="back"><a href="../">Looking for services? Go to the service catalogue →</a></p>
+
+  <ol class="routes">
+    <li class="route" data-deliverable="2b" data-step="describe">
+      <h2><span class="n">1</span>Describe your infrastructure<span class="done">✓ Done</span></h2>
+      <p class="goal">Make it visible in EOSC</p>
+      <div class="gorc-mini"><div class="hive"></div><p class="names"><b>GORC elements</b>Services &amp; Tools · ICT Infrastructure (compute, storage, AAI) · Research Objects</p></div>
+      <p>Describe it once, as an EOSC service, and place it on the research landscape.</p>
+      <ul>
+        <li>its place among the stages of research and the open science practices it supports;</li>
+        <li>a persistent identifier (PID), or ask SURF's PID service for one;</li>
+        <li>the files for your web server (<code>/.well-known/api-catalog</code> and the description), so that other tools find it.</li>
+      </ul>
+      <p class="tool">In the service catalogue (SPII 2B).</p>
+      <div class="actions"><a class="btn btn-primary" data-go="describe" href="../#add">Describe your infrastructure</a><a class="btn" href="../">Find it in the catalogue</a></div>
+    </li>
+    <li class="route" data-deliverable="1b" data-step="align">
+      <h2><span class="n">2</span>Align your infrastructure to POSI<span class="done">✓ Done</span></h2>
+      <p class="goal">Make it governed and sustainable</p>
+      <div class="gorc-mini"><div class="hive"></div><p class="names"><b>GORC elements</b>Governance · Engagement (researcher-centric) · Human Capacity · Rules of Participation &amp; Access · Sustainability</p></div>
+      <p>Assess it against POSI+SPII: the Principles of Open Scholarly Infrastructure with the complementary SPII principles.</p>
+      <ul>
+        <li>a level for each principle, with notes and ideas to improve;</li>
+        <li>the report in Word at any moment, not only at the end.</li>
+      </ul>
+      <p class="tool">In the Principles Alignment Assessment Tool (SPII 1B).</p>
+      <div class="actions"><a class="btn btn-primary" data-go="align" href="https://surf-ori.github.io/spii-1b-principles-alignment-tool/">Align to the principles</a></div>
+    </li>
+    <li class="route" data-deliverable="3b" data-step="check">
+      <h2><span class="n">3</span>Assess your infrastructure to the interoperability guidelines<span class="done">✓ Done</span></h2>
+      <p class="goal">Make it frictionless</p>
+      <div class="gorc-mini"><div class="hive"></div><p class="names"><b>GORC elements</b>Interoperability · Standards &amp; Conventions <span class="sec">· about Research Objects, Services &amp; Tools and ICT Infrastructure</span></p></div>
+      <p>Check it against the SPII Interoperability Guidelines: the research objects it holds (Part B) and the service itself (Part C).</p>
+      <ul>
+        <li>run the checks from its address, and they fill in what they find;</li>
+        <li>answer the rest yourself, with what to do for each recommendation.</li>
+      </ul>
+      <p class="tool">In the Interoperability Assessment Tool (SPII 3B).</p>
+      <div class="actions"><a class="btn btn-primary" data-go="check" href="https://surf-ori.github.io/spii-3b-toolbox-shared-tools/#check">Assess interoperability</a></div>
+    </li>
+  </ol>
+
+  <p class="after">The three steps follow the SPII reference model: the landscape (<a href="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/">2A</a>), the values and principles (<a href="https://surf-ori.github.io/spii-1a-values-and-principles/">1A</a>) and the interoperability guidelines (<a href="https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/">3A</a>). The GORC elements are those of the <a href="https://doi.org/10.15497/RDA00119">GORC International Model</a> (RDA). See all six deliverables on the <a href="https://surf-ori.github.io/spii-overview/">SPII overview</a>.</p>
+</main>
+<script>
+(function () {
+  // the GORC mini-cards: the honeycomb of the design system, with this step's elements lit (SPII.deliverableGorc)
+  var S = window.SPII;
+  document.querySelectorAll(".route").forEach(function (r) {
+    if (!S || !S.gorcHoneycomb || !S.deliverableGorc) return;
+    var g = S.deliverableGorc(r.getAttribute("data-deliverable"));
+    r.querySelector(".hive").innerHTML = S.gorcHoneycomb({ lit: g.primary, half: g.secondary, labels: false, credit: false, label: "GORC elements of this step" });
+  });
+  // with an infrastructure on its way (the journey bar), the steps link to it and show what is done
+  var J = window.SPIIJourney;
+  if (!J) return;
+  J.bar(document.getElementById("journey"), { actions: window.SPIIExport ? SPIIExport.journeyActions({}) : [] });
+  var s = J.get(); if (!s) return;
+  var links = J.links();
+  document.querySelectorAll("[data-go]").forEach(function (a) { var u = links[a.getAttribute("data-go")]; if (u) a.href = u; });
+  document.querySelectorAll(".route").forEach(function (r) {
+    var k = r.getAttribute("data-step"), d = s.done || {};
+    if (k === "describe" ? d.describe || d.map : d[k]) r.classList.add("is-done");
+  });
+})();
+</script>
+</body>
+</html>
