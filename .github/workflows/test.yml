@@ -1,0 +1,33 @@
+name: Tests
+
+# This page is the SPII jacket of the SURF EOSC Node service catalogue's app (one code, two jackets). The
+# catalogue's page test runs here in this jacket, with hostile data: nothing may run, no javascript: links.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: jacket
+      - uses: actions/checkout@v4
+        with:
+          repository: surf-ori/eosc-services-catalog
+          path: catalogue
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Playwright with Chromium
+        working-directory: catalogue
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: The page with hostile data (this jacket)
+        working-directory: catalogue
+        run: JACKET_DIR=../jacket node test/test-xss.mjs

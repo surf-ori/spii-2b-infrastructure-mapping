@@ -37,12 +37,26 @@ public-interest text about a policy deliverable. Follow the `eu-ai-act-transpare
 say plainly in the comment that it was drafted with AI assistance, mirroring the disclosure
 already on the spii-overview page.
 
+## The tool: the SPII jacket of the service catalogue (2026-12-15)
+
+`index.html` is the tool: the app of the SURF EOSC Node service catalogue
+([eosc-services-catalog](https://github.com/surf-ori/eosc-services-catalog), `app/catalogue.js`,
+`app/catalogue.html`, `app/catalogue.css`) in an SPII jacket. One code, two jackets: the catalogue's own
+`index.html` is the SURF jacket. This page only:
+- loads the design systems (the SURF components, coloured with SPII tokens: see the mapping in its `<style>`;
+  Oat and SPII share names such as `--accent`, so inside `#catalogue-app` Oat's meaning holds);
+- has the 2B header with its own views (`data-view` links: Landscape, Describe your infrastructure);
+- sets `window.CATALOGUE.texts` (the texts marked `data-text` in `app/catalogue.html`).
+
+Change the app in the catalogue repository, not here. The data are one: descriptions, the issue form and its
+review are the catalogue's, so a description added here is in both jackets. `.github/workflows/test.yml` runs
+the catalogue's page test with hostile data in this jacket (`JACKET_DIR`); the catalogue's tests run it too.
+
 ## Conventions
 
 - English throughout.
-- No code changes are expected in this repo beyond `.github/` configuration and these context
-  files.
+- Code here is the jacket only (`index.html`); the app lives in the catalogue repository.
 
 ## Look and navigation
 
-`index.html` loads the [SPII design system](https://surf-ori.github.io/spii-design-system/) (`spii.css`, `spii-nav.js`): the shared top bar with the menu to the other SPII sites and the theme choice, the floating Feedback button (it opens `.github/ISSUE_TEMPLATE/feedback.yml` with the text in the `feedback` field), the favicon and this deliverable's hexagon and accent colour (`data-accent` on `<html>`). The page's own dark tokens apply under `:root[data-theme="dark"]` and, for "system", under the dark-mode media query. Without the design system the page keeps working in the SPII green.
+`index.html` loads the [SPII design system](https://surf-ori.github.io/spii-design-system/) (`spii.css`, `spii-nav.js`): the shared top bar with the menu to the other SPII sites and the theme choice, the floating Feedback button (it opens `.github/ISSUE_TEMPLATE/feedback.yml` with the text in the `feedback` field), the favicon and this deliverable's hexagon and accent colour (`data-accent` on `<html>`). Colours follow light, dark and system through SPII's `light-dark()` tokens, onto which the jacket maps SURF's. The page needs the design systems and the catalogue's app online.

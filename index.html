@@ -1,58 +1,84 @@
 <!DOCTYPE html>
-<html lang="en" data-accent="2b">
+<html lang="en" data-accent="2b" data-skin="spii">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SPII 2B: Mapping of Infrastructures &amp; Infrastructure development projects</title>
-<meta name="description" content="Existing components and projects, mapped to find overlaps and gaps.">
+<meta name="description" content="Describe an Open Science infrastructure, place it on the research landscape, and go on to the principles (1B) and interoperability (3B).">
 <link rel="icon" type="image/svg+xml" href="https://surf-ori.github.io/spii-design-system/assets/favicon.svg">
-<!-- SPII design system: shared top bar (site menu, theme choice) and feedback button -->
+<!-- One code, two jackets: this page is the SPII jacket of the SURF EOSC Node service catalogue
+     (https://github.com/surf-ori/eosc-services-catalog, app/catalogue.js). The app's components (buttons, cards,
+     forms, dialogs) come from the SURF design system; this page colours them with the SPII design system. -->
+<link rel="stylesheet" href="https://surf-ori.github.io/surf-design-system/tokens.css">
+<link rel="stylesheet" href="https://surf-ori.github.io/surf-design-system/components/bundle.css">
+<script src="https://surf-ori.github.io/surf-design-system/components/lib/oat.min.js" defer></script>
 <link rel="stylesheet" href="https://surf-ori.github.io/spii-design-system/spii.css">
 <script src="https://surf-ori.github.io/spii-design-system/spii-nav.js"></script>
+<script src="https://surf-ori.github.io/spii-design-system/spii-wheel.js"></script>
+<link rel="stylesheet" href="https://surf-ori.github.io/eosc-services-catalog/app/catalogue.css">
 <style>
-  :root{
-    --bg:#f6f4ec; --surface:#ffffff; --text:#161f18; --text-muted:#4d5850;
-    --accent:var(--spii-2b-ink, #1f5c43); --accent-strong:var(--spii-2b-ink, #153f2e); --on-accent:var(--accent-on, #fbfdfb); --border:#d9d4c3;
+  /* SURF's tokens, as the components and the app use them, mapped onto SPII's (which follow light, dark and
+     system through light-dark()). The extra [data-theme] wins over SURF's own dark theme. */
+  html[data-skin="spii"], html[data-skin="spii"][data-theme] {
+    --fg-1: var(--foreground); --fg-2: var(--muted-foreground); --fg-3: var(--faint-foreground); --fg-inverse: var(--background);
+    --fg-accent: var(--spii-2b-ink); --fg-accent-strong: var(--spii-2b-ink); --fg-on-accent: var(--accent-on); --fg-warning: var(--warning);
+    --bg-1: var(--background); --bg-2: var(--muted); --bg-3: var(--surface); --bg-accent: var(--accent-solid); --bg-accent-soft: var(--spii-2b-tint); --bg-inverse: var(--foreground);
+    --border-1: var(--border); --border-2: var(--input);
+    --status-success: var(--success); --status-error: var(--danger); --status-warning: var(--warning);
+    --font-body: var(--font-sans); --font-display: var(--font-heading);
+    --land-m: var(--spii-land-m); --land-cycle: var(--spii-land-cycle); --land-spii: var(--spii-land-spii);
+    --w-on-band: var(--spii-wheel-on-band, #fff); --spii-gorc-blue: light-dark(#1b74b9, #5aa5de); --spii-phase: var(--muted);
   }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --bg:#10140f; --surface:#161c15; --text:#eae7db; --text-muted:#9fad9f;
-      --accent:var(--spii-2b-ink, #59b98a); --accent-strong:var(--spii-2b-ink, #7fd1a6); --on-accent:var(--accent-on, #10140f); --border:#2b342a;
-    }
-  }
-  :root[data-theme="dark"]{
-      --bg:#10140f; --surface:#161c15; --text:#eae7db; --text-muted:#9fad9f;
-      --accent:var(--spii-2b-ink, #59b98a); --accent-strong:var(--spii-2b-ink, #7fd1a6); --on-accent:var(--accent-on, #10140f); --border:#2b342a;
-  }
-  *{box-sizing:border-box;}
-  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--font-sans, system-ui, sans-serif); line-height:1.55;}
-  .wrap{max-width:640px; margin:0 auto; padding:64px 20px;}
-  .kicker{font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--accent);}
-  h1{font-size:clamp(26px,4vw,36px); margin:10px 0 18px; letter-spacing:-0.01em;}
-  p{color:var(--text-muted); max-width:60ch;}
-  .actions{display:flex; gap:12px; flex-wrap:wrap; margin-top:28px;}
-  .btn{font-weight:600; font-size:15px; padding:12px 20px; border-radius:3px; text-decoration:none; display:inline-block;}
-  .btn-primary{background:var(--accent); color:var(--on-accent);}
-  .btn-secondary{background:transparent; color:var(--text); border:1px solid var(--border);}
-  a{color:var(--accent-strong);}
-  footer{margin-top:48px; font-size:13px; color:var(--text-muted); border-top:1px solid var(--border); padding-top:20px;}
-  .deliv-hex{display:block; margin:0 0 14px;}
+  /* Oat (the SURF components) and SPII share variable names: in Oat --accent is a neutral background, in SPII the
+     deliverable's colour. Inside the app Oat's meaning holds; the SPII top bar keeps SPII's. */
+  #catalogue-app { --accent: var(--muted); --accent-foreground: var(--foreground); }
+  /* the dialog's scrolling body gets focus when it opens: a quiet ring there, not the accent colour */
+  #catalogue-app #d-body:focus-visible { outline: 2px solid var(--input); outline-offset: -2px; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+  h1, h2, h3 { font-family: var(--font-heading); }
+  .cards article, dialog { background: var(--card); }
+  .jacket { max-width: 1200px; margin: 0 auto; padding: var(--space-6, 32px) var(--space-5, 24px) 0; }
+  .jacket .kicker { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--spii-2b-ink); }
+  .jacket h1 { margin: var(--space-2, 8px) 0 var(--space-3, 12px); font-size: clamp(24px, 3.4vw, 32px); }
+  .jacket .lede { color: var(--muted-foreground); max-width: 75ch; margin: 0 0 var(--space-3, 12px); }
+  .jacket .head { display: flex; gap: var(--space-4, 16px); align-items: flex-start; }
+  .views { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-5, 24px); border-bottom: 1px solid var(--border); margin-top: var(--space-4, 16px); }
+  .views a { text-decoration: none; color: var(--foreground); font-weight: 600; padding: var(--space-2, 8px) 0; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+  .views a:hover { color: var(--spii-2b-ink); } .views a[aria-current="page"] { color: var(--spii-2b-ink); border-bottom-color: var(--spii-2b-ink); }
+  .views .ext { margin-left: auto; font-weight: 500; color: var(--muted-foreground); }
+  .jacket-foot { max-width: 1200px; margin: var(--space-6, 32px) auto; padding: var(--space-4, 16px) var(--space-5, 24px) 0; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted-foreground); }
+  .jacket-foot p { max-width: 90ch; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <img class="deliv-hex" src="https://surf-ori.github.io/spii-design-system/assets/hex/2b.svg" alt="" width="54" height="73">
-  <span class="kicker">Tool · SPII 2B</span>
-  <h1>Mapping of Infrastructures &amp; Infrastructure development projects</h1>
-  <p>Existing components and projects, mapped to find overlaps and gaps.</p>
-  <p>An inventory of 112 Open Science infrastructure components and agreements in the Netherlands digital research ecosystem is available under <a href="https://github.com/surf-ori/spii-2b-infrastructure-mapping/tree/main/data">data/</a> (original spreadsheet plus a converted CSV). Source: Bey, T. (2026). <em>Open Science components in the Netherlands digital research ecosystem</em> (Version 0.1) [Dataset]. Zenodo. <a href="https://doi.org/10.5281/zenodo.20509748">doi.org/10.5281/zenodo.20509748</a>.</p>
-  <p>This page is SPII deliverable 2B's feedback and issue tracker. Anyone can open an issue to propose a correction, flag a gap, or suggest an addition.</p>
-  <div class="actions">
-    <a class="btn btn-primary" href="https://github.com/surf-ori/spii-2b-infrastructure-mapping/tree/main/data">View the inventory</a>
-    <a class="btn btn-secondary" href="https://github.com/surf-ori/spii-2b-infrastructure-mapping/issues/new/choose">Give feedback</a>
-    <a class="btn btn-secondary" href="https://github.com/surf-ori/spii-2b-infrastructure-mapping/issues">Browse the tracker</a>
+<div class="jacket">
+  <div class="head">
+    <img src="https://surf-ori.github.io/spii-design-system/assets/hex/2b.svg" alt="" width="44" height="60">
+    <div>
+      <span class="kicker">Tool · SPII 2B</span>
+      <h1>Mapping of Infrastructures &amp; Infrastructure development projects</h1>
+      <p class="lede">Describe an Open Science infrastructure and place it on the research landscape (<a href="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/">SPII 2A</a>). From each description, go on to the <a href="https://surf-ori.github.io/spii-1b-principles-alignment-tool/">principles (1B)</a> and the <a href="https://surf-ori.github.io/spii-3b-toolbox-shared-tools/">interoperability check (3B)</a>.</p>
+    </div>
   </div>
-  <footer>Part of the <a href="https://surf-ori.github.io/spii-overview/">SPII overview</a>. See the <a href="https://surf-ori.github.io/spii-overview/#way-of-working">way of working</a> for how a curator reviews feedback and records the outcome.</footer>
+  <nav class="views" aria-label="This tool">
+    <a href="#" data-view="catalogue">Landscape</a>
+    <a href="#add" data-view="add">Describe your infrastructure</a>
+    <a class="ext" href="https://github.com/surf-ori/spii-2b-infrastructure-mapping/tree/main/data">Inventory (112 components)</a>
+  </nav>
 </div>
+<div id="catalogue-app"></div>
+<div class="jacket-foot">
+  <p>An inventory of 112 Open Science infrastructure components and agreements in the Netherlands digital research ecosystem is available under <a href="https://github.com/surf-ori/spii-2b-infrastructure-mapping/tree/main/data">data/</a> (original spreadsheet plus a converted CSV). Source: Bey, T. (2026). <em>Open Science components in the Netherlands digital research ecosystem</em> (Version 0.1) [Dataset]. Zenodo. <a href="https://doi.org/10.5281/zenodo.20509748">doi.org/10.5281/zenodo.20509748</a>.</p>
+  <p>The descriptions are those of the <a href="https://surf-ori.github.io/eosc-services-catalog/">SURF EOSC Node service catalogue</a>: one record and one way to add or change it (an issue that becomes a pull request a curator reviews), shown in two jackets. Part of the <a href="https://surf-ori.github.io/spii-overview/">SPII overview</a>; this repository is also deliverable 2B's <a href="https://github.com/surf-ori/spii-2b-infrastructure-mapping/issues">feedback tracker</a>, see the <a href="https://surf-ori.github.io/spii-overview/#way-of-working">way of working</a>. Built with AI assistance (Claude).</p>
+</div>
+<script>
+  window.CATALOGUE = {
+    texts: {
+      intro: "Open Science infrastructures and services in the Netherlands, placed on the research landscape of SPII 2A. Choose where you are in research, or what you want to do. Open one to see how it works with other tools (SPII 1B and 3B).",
+      addTitle: "Describe your infrastructure"
+    }
+  };
+</script>
+<script src="https://surf-ori.github.io/eosc-services-catalog/app/catalogue.js"></script>
 </body>
 </html>
