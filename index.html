@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="https://surf-ori.github.io/spii-design-system/spii.css">
 <script src="https://surf-ori.github.io/spii-design-system/spii-nav.js"></script>
 <script src="https://surf-ori.github.io/spii-design-system/spii-wheel.js"></script>
+<script src="https://surf-ori.github.io/spii-design-system/spii-journey.js"></script>
 <link rel="stylesheet" href="https://surf-ori.github.io/eosc-services-catalog/app/catalogue.css">
 <style>
   /* SURF's tokens, as the components and the app use them, mapped onto SPII's (which follow light, dark and
@@ -51,6 +52,7 @@
 </style>
 </head>
 <body>
+<div id="journey" hidden></div>
 <div class="jacket">
   <div class="head">
     <img src="https://surf-ori.github.io/spii-design-system/assets/hex/2b.svg" alt="" width="44" height="60">
@@ -78,6 +80,16 @@
       addTitle: "Describe your infrastructure"
     }
   };
+</script>
+<script>
+  // The journey bar (spii-journey.js): Describe and Map are done here, in the form ("Assess this infrastructure" in a
+  // service's detail, or saving a description, starts it); Principles in 1B, Interoperability in 3B.
+  if (window.SPIIJourney) {
+    var jb = SPIIJourney.bar(document.getElementById("journey"), {
+      step: function () { return /^#(map=|add-map)/.test(location.hash) ? "map" : /^#(edit=|add)/.test(location.hash) ? "describe" : ""; }
+    });
+    window.addEventListener("hashchange", jb.render);
+  }
 </script>
 <script src="https://surf-ori.github.io/eosc-services-catalog/app/catalogue.js"></script>
 </body>
