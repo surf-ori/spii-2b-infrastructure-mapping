@@ -132,6 +132,8 @@ const itemsDetail = await menuItems(page.locator('#d-body [data-act="export"]'))
 x = await exportFrom(page.locator('#d-body [data-act="export"]'), "markdown");
 const mdText = x.bytes.toString();
 check("Summary (2B detail, Markdown): the four parts, with tables", x.name.endsWith(".md") && ["## 1. Description", "## 2. Place on the research landscape", "## 3. Principles", "## 4. Interoperability", "| Principle | Answer | Notes |"].every((s) => mdText.includes(s)), mdText.slice(0, 300));
+const part3 = mdText.slice(mdText.indexOf("## 3. Principles"), mdText.indexOf("## 4. Interoperability")), part4 = mdText.slice(mdText.indexOf("## 4. Interoperability"));
+check("Summary: interoperability is one part (3B's check and 1B's assessment per recommendation), not also under Principles", !/SPII Interoperability/.test(part3) && /POSI/.test(part3) && part4.includes("| Recommendation | Checked automatically (3B) | Assessed by a person (1B) | Observed, or notes |") && part4.includes("for a person") && /\| G1\.1 /.test(part4), part3.slice(0, 200) + " ... " + part4.slice(0, 300));
 await page.evaluate(() => document.querySelector("#detail").close());
 await page.goto(T1B, { waitUntil: "load" }); await page.waitForSelector("#view > *"); await page.waitForTimeout(600);
 const items1b = await menuItems(barButton("Export"));
