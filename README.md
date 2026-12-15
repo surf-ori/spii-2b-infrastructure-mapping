@@ -10,6 +10,8 @@ for the columns and provenance. Source: Bey, T. (2026). *Open Science components
 Netherlands digital research ecosystem* (Version 0.1) [Dataset]. Zenodo.
 [doi.org/10.5281/zenodo.20509748](https://doi.org/10.5281/zenodo.20509748).
 
+**[Open the tool](https://surf-ori.github.io/spii-2b-infrastructure-mapping/)**: describe an Open Science infrastructure, place it on the research landscape of [SPII 2A](https://surf-ori.github.io/spii-2a-landscape-researcher-journey/), and go on to the principles ([1B](https://surf-ori.github.io/spii-1b-principles-alignment-tool/)) and interoperability ([3B](https://surf-ori.github.io/spii-3b-toolbox-shared-tools/)). It is the SPII jacket of the [SURF EOSC Node service catalogue](https://github.com/surf-ori/eosc-services-catalog): one code and one set of descriptions, two jackets.
+
 Open an issue to propose a correction, flag a gap, or suggest an addition. See the [way of working](https://surf-ori.github.io/spii-overview/#way-of-working) for how a curator reviews issues and records the outcome (accepted, rejected, or already covered) directly on the issue.
 
 The page uses the shared [SPII design system](https://surf-ori.github.io/spii-design-system/): the top bar with the menu to the other SPII sites and the theme choice, and the floating Feedback button.
