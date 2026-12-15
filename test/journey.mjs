@@ -106,6 +106,7 @@ await page.locator("#live button").first().click();
 await page.waitForFunction(() => /Checked in your browser just now/.test(document.querySelector("#detail").textContent), null, { timeout: 30000 });
 await page.evaluate(() => window.scrollTo(0, 0)); await shot("3-3b");
 check("3B: the result carries the service's name; Interoperability is done", (await page.locator("#detail h2").innerText()) === "Research Drive" && (await doneSteps()).includes("Interoperability"), await page.locator("#detail h2").innerText());
+check("3B: the check is kept in this browser's table, marked and selected", (await page.locator("#rows tr:has(.mine-tag)").count()) === 1 && (await page.locator("#rows tr.sel .name").innerText()) === "Research Drive" && new URL(page.url()).hash === "#mine-research-drive", page.url());
 
 // ---- back in 1B: the 3B result joins the same infrastructure, the person's answer stays
 const answer = JSON.stringify(inf = (await infras())[0].alignments.posi);
