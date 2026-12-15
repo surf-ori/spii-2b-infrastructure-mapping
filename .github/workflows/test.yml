@@ -45,3 +45,5 @@ jobs:
         run: JACKET_DIR=../jacket node test/test-xss.mjs
       - name: The journey through 2B, 1B and 3B
         run: NODE_PATH=catalogue/node_modules CATALOGUE_DIR=catalogue node jacket/test/journey.mjs
+      - name: The providers' route (three steps, GORC mini-cards, the journey)
+        run: NODE_PATH=catalogue/node_modules node jacket/test/providers.mjs

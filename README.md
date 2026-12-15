@@ -17,3 +17,13 @@ Netherlands digital research ecosystem* (Version 0.1) [Dataset]. Zenodo.
 Open an issue to propose a correction, flag a gap, or suggest an addition. See the [way of working](https://surf-ori.github.io/spii-overview/#way-of-working) for how a curator reviews issues and records the outcome (accepted, rejected, or already covered) directly on the issue.
 
 The page uses the shared [SPII design system](https://surf-ori.github.io/spii-design-system/): the top bar with the menu to the other SPII sites and the theme choice, and the floating Feedback button.
+
+## Two routes
+
+The catalogue ([the site](https://surf-ori.github.io/spii-2b-infrastructure-mapping/)) is the route for researchers: find services along the stages of research. [`providers/`](https://surf-ori.github.io/spii-2b-infrastructure-mapping/providers/) is the route for infrastructure providers, in three steps, each in its own tool and each with its GORC elements (from the design system's `spii-deliverables.json`):
+
+1. **Describe your infrastructure** (make it visible in EOSC), here in 2B: services & tools, ICT infrastructure (compute, storage, AAI), research objects.
+2. **Align your infrastructure to POSI** (make it governed and sustainable), in [1B](https://surf-ori.github.io/spii-1b-principles-alignment-tool/): governance, engagement (researcher-centric), human capacity, rules of participation & access, sustainability.
+3. **Assess your infrastructure to the interoperability guidelines** (make it frictionless), in [3B](https://surf-ori.github.io/spii-3b-toolbox-shared-tools/): interoperability and standards, about research objects, services & tools and ICT.
+
+With an infrastructure on its way (the journey bar), the steps link to it and show what is done. `test/providers.mjs` checks the page.
