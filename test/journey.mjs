@@ -12,6 +12,8 @@ import { readFileSync, existsSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import os from "node:os";
+import { writeFileSync } from "node:fs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const HERE = fileURLToPath(new URL("..", import.meta.url));
@@ -33,7 +35,7 @@ const check = (name, ok, detail = "") => { if (!ok) failures++; console.log((ok 
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
-await ctx.route("**/*", (route) => {
+const serve = (route) => {
   const u = new URL(route.request().url());
   if (u.origin + "/" === GH && !process.env.LIVE) { // LIVE=1: the published sites themselves
     const [, site, ...rest] = u.pathname.split("/");
@@ -48,12 +50,17 @@ await ctx.route("**/*", (route) => {
     return route.fulfill({ status: u.pathname.endsWith("/research-drive") ? 200 : 404, contentType: "text/html", headers: { "access-control-allow-origin": "*" }, body: "<!doctype html><title>Research Drive</title>" });
   if (/^(services\.eosc\.nl|eosc\.nl)$/.test(u.hostname)) return route.abort(); // the catalogue API is not online yet
   return route.continue();
-});
+};
+await ctx.route("**/*", serve);
 const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(page.url().split("#")[0] + ": " + e.message));
 const bar = () => page.locator("#journey");
 const shot = (name) => process.env.SHOTS ? page.screenshot({ path: path.join(process.env.SHOTS, name + ".png") }) : null; // SHOTS=<dir>: screenshots on the way
+// the export menu (spii-export.js): open it at a button, choose a format, get the download
+const exportFrom = async (button, kind) => { const dl = page.waitForEvent("download"); await button.click(); await page.locator(`#spii-export-menu [data-export="${kind}"]`).click(); const f = await dl; return { name: f.suggestedFilename(), bytes: readFileSync(await f.path()) }; };
+const menuItems = async (button) => { await button.click(); const items = (await page.locator("#spii-export-menu [data-export]").allInnerTexts()).map((x) => x.split("\n")[0]); await page.keyboard.press("Escape"); return items; };
+const barButton = (label) => bar().locator(".spii-journey__actions button", { hasText: label });
 const doneSteps = () => bar().locator("li.is-done .spii-journey__label").allInnerTexts();
 const current = () => bar().locator('a[aria-current="step"] .spii-journey__label').allInnerTexts();
 
@@ -81,20 +88,14 @@ let inf = await infras();
 check("1B: the infrastructure is there once, with the service id and the stages from 2B", inf.length === 1 && inf[0].serviceId === "surf-node:servicebundle:research-drive" && JSON.stringify(inf[0].landscape) === '["store","preserve","plan","share"]', JSON.stringify(inf.map((i) => [i.name, i.serviceId, i.landscape])));
 check("1B: Principles is the current step", JSON.stringify(await current()) === '["Principles"]', JSON.stringify(await current()));
 // the Word report at any moment, before any answer too
-let dl = page.waitForEvent("download");
-await bar().locator("button", { hasText: "Word" }).click();
-let file = await dl;
-let bytes = readFileSync(await file.path());
-check("1B: the Word report downloads at any moment (before answering)", file.suggestedFilename().endsWith(".docx") && bytes.subarray(0, 2).toString() === "PK", file.suggestedFilename());
+let w = await exportFrom(barButton("Export"), "word");
+check("1B: the Word report downloads at any moment (before answering): Export, Word", w.name.endsWith(".docx") && w.bytes.subarray(0, 2).toString() === "PK", w.name);
 await page.locator(".lvl").first().click();
 await page.waitForTimeout(300);
 check("1B: one answer marks Principles done", (await doneSteps()).includes("Principles"), JSON.stringify(await doneSteps()));
 await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(200); await shot("2-1b");
-dl = page.waitForEvent("download");
-await bar().locator("button", { hasText: "Word" }).click();
-file = await dl;
-bytes = readFileSync(await file.path());
-check("1B: the Word report again, now with the answer", bytes.subarray(0, 2).toString() === "PK" && bytes.length > 2000, String(bytes.length));
+w = await exportFrom(barButton("Export"), "word");
+check("1B: the Word report again, now with the answer in it", w.bytes.subarray(0, 2).toString() === "PK" && w.bytes.includes(Buffer.from("3. Principles")) && w.bytes.includes(Buffer.from("POSI")), String(w.bytes.length));
 check("1B: the overview with the other infrastructures stays (tabs)", (await page.locator("#tabs").count()) === 1);
 
 // ---- 3B: Interoperability
@@ -119,6 +120,74 @@ check("1B: the answer given before stays as it was", JSON.stringify(now[0].align
 // ---- back in 2B: all four done; the bar is text, whatever the name
 await page.goto(T2B, { waitUntil: "networkidle" });
 check("2B: all four steps done", JSON.stringify(await doneSteps()) === '["Describe","Map","Principles","Interoperability"]', JSON.stringify(await doneSteps()));
+
+// ---- the joint summary: the same Export in every tool, in four formats
+const SID = "surf-node:servicebundle:research-drive";
+const items2b = await menuItems(barButton("Export"));
+let x = await exportFrom(barButton("Export"), "json");
+const dossier = JSON.parse(x.bytes.toString());
+check("Summary (2B, JSON): description, stages, principles and interoperability of the service", dossier.format === "spii-dossier/1" && dossier.service.id === SID && dossier.description.bundle.service.name === "Research Drive" && dossier.description.stages.map((s) => s.id).join() === "store,preserve,plan,share" && dossier.description.stages[0].label !== "store" && dossier.principles.frameworks.some((f) => f.id === "posi" && f.answered === 1) && dossier.interoperability.source === "browser", x.name + " " + JSON.stringify(Object.keys(dossier)));
+await page.goto(T2B + "#research-drive", { waitUntil: "networkidle" });
+const itemsDetail = await menuItems(page.locator('#d-body [data-act="export"]'));
+x = await exportFrom(page.locator('#d-body [data-act="export"]'), "markdown");
+const mdText = x.bytes.toString();
+check("Summary (2B detail, Markdown): the four parts, with tables", x.name.endsWith(".md") && ["## 1. Description", "## 2. Place on the research landscape", "## 3. Principles", "## 4. Interoperability", "| Principle | Answer | Notes |"].every((s) => mdText.includes(s)), mdText.slice(0, 300));
+await page.evaluate(() => document.querySelector("#detail").close());
+await page.goto(T1B, { waitUntil: "load" }); await page.waitForSelector("#view > *"); await page.waitForTimeout(600);
+const items1b = await menuItems(barButton("Export"));
+await barButton("Export").click(); await page.locator('#spii-export-menu [data-export="print"]').click();
+await page.waitForSelector("iframe.spii-print-frame", { state: "attached" });
+const printed = await page.evaluate(() => document.querySelector("iframe.spii-print-frame").srcdoc);
+if (process.env.SHOTS) { writeFileSync(path.join(process.env.SHOTS, "summary.html"), printed); writeFileSync(path.join(process.env.SHOTS, "summary.docx"), w.bytes); writeFileSync(path.join(process.env.SHOTS, "summary.md"), mdText); }
+check("Summary (1B, print or PDF): a print page with the four parts, in a frame (the page stays as it is)", (printed.match(/<h2>/g) || []).length === 4 && printed.includes("<h1>Research Drive</h1>") && (await page.locator("#view > *").count()) > 0);
+await page.goto(T3B, { waitUntil: "networkidle" });
+const items3b = await menuItems(barButton("Export"));
+await page.locator('#rows tr:has(.mine-tag) a.name').click(); await page.waitForTimeout(500);
+const items3bDetail = await menuItems(page.locator("#detail [data-export-summary]"));
+check("Export: the same menu in 2B, 1B and 3B, in the bar and in the details (Word, PDF, JSON, Markdown)", [items1b, items3b, itemsDetail, items3bDetail].every((i) => JSON.stringify(i) === JSON.stringify(items2b)) && items2b.length === 4 && /Word/.test(items2b[0]), JSON.stringify([items2b, items1b, items3b, itemsDetail, items3bDetail]));
+
+// ---- Import: the summary in a fresh browser; each part goes back to its tool
+const dossierFile = path.join(os.tmpdir(), "spii-summary-test.json");
+writeFileSync(dossierFile, JSON.stringify(dossier));
+const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+await ctx2.route("**/*", serve);
+const p2 = await ctx2.newPage();
+p2.on("pageerror", (e) => errors.push("fresh browser " + p2.url().split("#")[0] + ": " + e.message));
+await p2.goto(T1B, { waitUntil: "load" }); await p2.waitForSelector("#view > *"); await p2.waitForTimeout(600);
+await p2.click("#btn-import");
+await p2.setInputFiles("#drop-input", dossierFile);
+await p2.waitForTimeout(800);
+const inf2 = await p2.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras);
+check("Import (1B's own Import): the principles come back, with the service id and the answer", inf2.length === 1 && inf2[0].serviceId === SID && Object.entries(JSON.parse(answer)).every(([pid, x]) => (inf2[0].alignments.posi[pid] || {}).level === x.level), JSON.stringify(inf2.map((i) => [i.name, i.serviceId, i.alignments.posi])) + " expected " + answer);
+check("Import: the journey continues with the service", (await p2.locator("#journey").isVisible()) && (await p2.locator("#journey").innerText()).includes("Research Drive"));
+await p2.goto(T3B, { waitUntil: "networkidle" });
+check("Import: the interoperability check is in 3B's table, as a check in this browser", (await p2.locator("#rows tr:has(.mine-tag)").count()) === 1 && (await p2.locator("#rows tr:has(.mine-tag) .name").innerText()) === "Research Drive");
+await p2.goto(T2B + "#research-drive", { waitUntil: "networkidle" });
+const pendingLeft = await p2.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem("spii-dossier.pending.v1") || "{}")));
+check("Import: the description is the published one (no copy); nothing waits any more", (await p2.locator("#d-title").innerText()) === "Research Drive" && pendingLeft === "{}" && (await p2.evaluate(() => (JSON.parse(localStorage.getItem("eosc-catalogue.mine.v1")) || []).length)) === 0, pendingLeft);
+
+// ---- a hostile summary: imported through the bar, shown and exported as text only
+const X = `"'><img src=x onerror="window.__x=1"><svg onload="window.__x=2">`;
+const evil = JSON.parse(JSON.stringify(dossier));
+evil.service.name = X; evil.description.bundle.service.name = X; evil.description.bundle.service.description = X; evil.description.bundle.service.tagline = X;
+evil.description.bundle.service.webpage = "javascript:window.__x=3"; evil.description.bundle.catalogue.provider = X;
+evil.principles.frameworks[0].title = X; evil.principles.frameworks[0].sections[0].rows[0].title = X; evil.principles.frameworks[0].sections[0].rows[0].note = X; evil.principles.frameworks[0].sections[0].rows[0].color = "000000\" onload=\"x";
+evil.interoperability.report.name = X; Object.values(evil.interoperability.report.guidelinesResults).forEach((g) => { g.title = X; (g.checks || []).forEach((c) => { c.observed = X; }); });
+writeFileSync(dossierFile, JSON.stringify(evil));
+await p2.goto(T3B, { waitUntil: "networkidle" });
+await p2.locator("#journey .spii-journey__actions button", { hasText: "Import" }).click();
+await p2.setInputFiles("#spii-import input[type=file]", dossierFile);
+await p2.waitForTimeout(800);
+await p2.reload({ waitUntil: "networkidle" });
+await p2.locator("#journey .spii-journey__actions button", { hasText: "Export" }).click(); await p2.locator('#spii-export-menu [data-export="print"]').click();
+await p2.waitForSelector("iframe.spii-print-frame", { state: "attached" });
+const evilPrint = await p2.evaluate(() => document.querySelector("iframe.spii-print-frame").srcdoc);
+const frameScripts = await p2.evaluate(() => { const d = document.querySelector("iframe.spii-print-frame").contentDocument; return d ? d.querySelectorAll("img, svg, script, [onload], [onerror]").length : -1; });
+await p2.goto(T2B + "#research-drive", { waitUntil: "networkidle" });
+await p2.waitForTimeout(500);
+const scan2 = await p2.evaluate(() => ({ x: window.__x, on: [...document.querySelectorAll("*")].some((e) => [...e.attributes].some((a) => /^on/i.test(a.name))), js: [...document.querySelectorAll("a[href]")].some((a) => /^\s*javascript:/i.test(a.getAttribute("href"))) }));
+check("Hostile summary: imported and printed as text only (no element, no handler, no javascript: link)", !evilPrint.includes("<img") && evilPrint.includes("&lt;img") && frameScripts === 0 && scan2.x === undefined && !scan2.on && !scan2.js, JSON.stringify({ frameScripts, scan2 }));
+await ctx2.close();
 await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("spii-journey.v1")); s.service.name = '<img src=x onerror="window.__x=1">'; s.service.webpage = "javascript:window.__x=2"; localStorage.setItem("spii-journey.v1", JSON.stringify(s)); });
 await page.reload({ waitUntil: "networkidle" });
 const hostile = await page.evaluate(() => ({ x: window.__x, img: document.querySelectorAll("#journey img").length, js: [...document.querySelectorAll("#journey a")].some((a) => /^\s*javascript:/i.test(a.getAttribute("href"))) }));
