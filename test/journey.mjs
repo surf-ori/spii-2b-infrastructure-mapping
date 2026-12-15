@@ -7,6 +7,7 @@
 //    ../spii-3b-toolbox-shared-tools and ../spii-design-system; the SURF design system and the 2A taxonomy come from the web)
 //
 // The service's own site (Research Drive's web page, which 3B checks) is answered here, so the check is the same every time.
+// LIVE=1 node test/journey.mjs runs it against the published sites and the service's real site instead.
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -34,7 +35,7 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
 await ctx.route("**/*", (route) => {
   const u = new URL(route.request().url());
-  if (u.origin + "/" === GH) {
+  if (u.origin + "/" === GH && !process.env.LIVE) { // LIVE=1: the published sites themselves
     const [, site, ...rest] = u.pathname.split("/");
     if (SITES[site]) {
       let f = path.join(SITES[site], decodeURIComponent(rest.join("/")));
@@ -43,7 +44,7 @@ await ctx.route("**/*", (route) => {
       return existsSync(f) ? route.fulfill({ body: readFileSync(f), contentType: TYPES[path.extname(f)] || "application/octet-stream" }) : route.fulfill({ status: 404, body: "" });
     }
   }
-  if (u.origin + "/" === SERVICE_SITE) // the service's site: a page without machine interfaces, readable from the browser
+  if (u.origin + "/" === SERVICE_SITE && !process.env.LIVE) // the service's site: a page without machine interfaces, readable from the browser
     return route.fulfill({ status: u.pathname.endsWith("/research-drive") ? 200 : 404, contentType: "text/html", headers: { "access-control-allow-origin": "*" }, body: "<!doctype html><title>Research Drive</title>" });
   if (/^(services\.eosc\.nl|eosc\.nl)$/.test(u.hostname)) return route.abort(); // the catalogue API is not online yet
   return route.continue();
