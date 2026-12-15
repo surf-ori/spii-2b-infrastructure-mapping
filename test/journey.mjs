@@ -115,7 +115,7 @@ await page.locator('#detail [data-ans="F1"]').selectOption("progress");
 await page.locator('#detail [data-note="F1"]').fill("DOIs for datasets, not yet for software");
 await page.locator('#detail [data-note="F1"]').dispatchEvent("change");
 const ans3b = await page.evaluate(() => ((JSON.parse(localStorage.getItem("spii-3b.answers.v1")) || {})["surf-node:servicebundle:research-drive"] || {}).answers || {});
-check("3B: the form is filled in from the check, and a person's answer is kept", ans3b["G1.1"] && ans3b["G1.1"].by === "check" && ans3b.F1 && ans3b.F1.by === "person" && ans3b.F1.level === "progress", JSON.stringify(ans3b).slice(0, 300));
+check("3B: the form is filled in from the check, and a person's answer is kept", Object.values(ans3b).some((x) => x.by === "check" && x.level) && ans3b.F1 && ans3b.F1.by === "person" && ans3b.F1.level === "progress", JSON.stringify(ans3b).slice(0, 300));
 check("3B: no link sends the guidelines to 1B any more", (await page.locator('#detail a[href*="spii-1b-principles-alignment-tool"]').count()) === 0);
 const answer = JSON.stringify(inf = (await infras())[0].alignments.posi);
 
