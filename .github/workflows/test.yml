@@ -22,6 +22,18 @@ jobs:
         with:
           repository: surf-ori/eosc-services-catalog
           path: catalogue
+      - uses: actions/checkout@v4
+        with:
+          repository: surf-ori/spii-1b-principles-alignment-tool
+          path: spii-1b-principles-alignment-tool
+      - uses: actions/checkout@v4
+        with:
+          repository: surf-ori/spii-3b-toolbox-shared-tools
+          path: spii-3b-toolbox-shared-tools
+      - uses: actions/checkout@v4
+        with:
+          repository: surf-ori/spii-design-system
+          path: spii-design-system
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -31,3 +43,5 @@ jobs:
       - name: The page with hostile data (this jacket)
         working-directory: catalogue
         run: JACKET_DIR=../jacket node test/test-xss.mjs
+      - name: The journey through 2B, 1B and 3B
+        run: NODE_PATH=catalogue/node_modules CATALOGUE_DIR=catalogue node jacket/test/journey.mjs

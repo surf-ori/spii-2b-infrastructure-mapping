@@ -12,6 +12,8 @@ Netherlands digital research ecosystem* (Version 0.1) [Dataset]. Zenodo.
 
 **[Open the tool](https://surf-ori.github.io/spii-2b-infrastructure-mapping/)**: describe an Open Science infrastructure, place it on the research landscape of [SPII 2A](https://surf-ori.github.io/spii-2a-landscape-researcher-journey/), and go on to the principles ([1B](https://surf-ori.github.io/spii-1b-principles-alignment-tool/)) and interoperability ([3B](https://surf-ori.github.io/spii-3b-toolbox-shared-tools/)). It is the SPII jacket of the [SURF EOSC Node service catalogue](https://github.com/surf-ori/eosc-services-catalog): one code and one set of descriptions, two jackets.
 
+**The assessment journey.** Open a service and choose "Assess this infrastructure" (or save your own description): a bar under the top bar then takes it through Describe and Map (here), Principles ([1B](https://surf-ori.github.io/spii-1b-principles-alignment-tool/), with the Word report at any moment) and Interoperability ([3B](https://surf-ori.github.io/spii-3b-toolbox-shared-tools/)), in any order. It lives in your browser only. Each tool keeps its own overview of the other services.
+
 Open an issue to propose a correction, flag a gap, or suggest an addition. See the [way of working](https://surf-ori.github.io/spii-overview/#way-of-working) for how a curator reviews issues and records the outcome (accepted, rejected, or already covered) directly on the issue.
 
 The page uses the shared [SPII design system](https://surf-ori.github.io/spii-design-system/): the top bar with the menu to the other SPII sites and the theme choice, and the floating Feedback button.

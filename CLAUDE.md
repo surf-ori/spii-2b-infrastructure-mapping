@@ -48,6 +48,8 @@ already on the spii-overview page.
 - has the 2B header with its own views (`data-view` links: Landscape, Describe your infrastructure);
 - sets `window.CATALOGUE.texts` (the texts marked `data-text` in `app/catalogue.html`).
 
+The SPII journey (`spii-journey.js` of the design system): the bar under the top bar takes one infrastructure (as a service) through Describe and Map (here), Principles (1B) and Interoperability (3B), in any order; every tool keeps its own saving (1B its Word report) and its own overview. "Assess this infrastructure" in a service's detail, or saving a description, starts it. `test/journey.mjs` walks the whole journey in Chromium, with the other sites served from checkouts next to this repository.
+
 Change the app in the catalogue repository, not here. The data are one: descriptions, the issue form and its
 review are the catalogue's, so a description added here is in both jackets. `.github/workflows/test.yml` runs
 the catalogue's page test with hostile data in this jacket (`JACKET_DIR`); the catalogue's tests run it too.
