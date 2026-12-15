@@ -16,6 +16,7 @@
 <script src="https://surf-ori.github.io/spii-design-system/spii-nav.js"></script>
 <script src="https://surf-ori.github.io/spii-design-system/spii-wheel.js"></script>
 <script src="https://surf-ori.github.io/spii-design-system/spii-journey.js"></script>
+<script src="https://surf-ori.github.io/spii-design-system/spii-export.js"></script>
 <link rel="stylesheet" href="https://surf-ori.github.io/eosc-services-catalog/app/catalogue.css">
 <style>
   /* SURF's tokens, as the components and the app use them, mapped onto SPII's (which follow light, dark and
@@ -86,6 +87,8 @@
   // service's detail, or saving a description, starts it); Principles in 1B, Interoperability in 3B.
   if (window.SPIIJourney) {
     var jb = SPIIJourney.bar(document.getElementById("journey"), {
+      // Export and Import of the joint summary (spii-export.js), the same in 2B, 1B and 3B
+      actions: window.SPIIExport ? SPIIExport.journeyActions({ toast: function (m) { if (window.ot && ot.toast) ot.toast(m); } }) : [],
       step: function () { return /^#(map=|add-map)/.test(location.hash) ? "map" : /^#(edit=|add)/.test(location.hash) ? "describe" : ""; }
     });
     window.addEventListener("hashchange", jb.render);
