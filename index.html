@@ -92,7 +92,7 @@
     var jb = SPIIJourney.bar(document.getElementById("journey"), {
       // Export and Import of the joint summary (spii-export.js), the same in 2B, 1B and 3B
       actions: window.SPIIExport ? SPIIExport.journeyActions({ toast: function (m) { if (window.ot && ot.toast) ot.toast(m); } }) : [],
-      step: function () { return /^#(map=|add-map)/.test(location.hash) ? "map" : /^#(edit=|add)/.test(location.hash) ? "describe" : ""; }
+      step: function () { return /^#(map=|add-map|edit=|add)/.test(location.hash) ? "describe" : ""; } // describing includes the place on the landscape
     });
     window.addEventListener("hashchange", jb.render);
   }

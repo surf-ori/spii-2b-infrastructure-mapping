@@ -70,18 +70,21 @@ check("2B: no journey yet, so no bar", await bar().isHidden());
 await page.locator('#d-body [data-act="journey"]').click();
 await page.waitForTimeout(300);
 check("2B: the bar shows the service being assessed", (await bar().isVisible()) && (await bar().innerText()).includes("Research Drive"));
-check("2B: Describe and Map are done (it has a description, a web page and stages)", JSON.stringify(await doneSteps()) === '["Describe","Map"]', JSON.stringify(await doneSteps()));
+check("2B: Describe is done (it has a description, a web page and stages); three steps, no separate Map", JSON.stringify(await doneSteps()) === '["Describe"]' && (await bar().locator(".spii-journey__steps li").count()) === 3, JSON.stringify(await doneSteps()));
+check("2B: the bar offers the next step: Principles (1B)", /Next: Principles \(1B\)/.test(await bar().locator(".spii-journey__next").innerText()));
 check("2B: the overview of the other services stays", (await page.locator("#cards article").count()) >= 16);
 await shot("1-2b");
 
-// ---- Map: the form, at the stages
-await bar().locator("a", { hasText: "Map" }).click();
-await page.waitForTimeout(500);
-check("2B Map: the form with this service, at the stages", location(page) === "#add-map" && (await page.locator("#a-name").inputValue()) === "Research Drive" && (await page.locator('#a-stages input[value="store"]').isChecked()), location(page));
-check("2B Map: Map is the current step", JSON.stringify(await current()) === '["Map"]', JSON.stringify(await current()));
+// ---- the landscape part of the description (#map=): part of the step Describe
+await page.goto(T2B + "#map=research-drive"); await page.waitForTimeout(800);
+check("2B: #map= opens the form at the stages, as part of Describe", location(page) === "#add-map" && (await page.locator("#a-name").inputValue()) === "Research Drive" && (await page.locator('#a-stages input[value="store"]').isChecked()) && JSON.stringify(await current()) === '["Describe"]', location(page) + JSON.stringify(await current()));
+await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(300);
+check("2B: the bar stays in view while scrolling down the form", await page.evaluate(() => { const r = document.querySelector("#journey").getBoundingClientRect(); return r.top >= 0 && r.top < 200 && r.height > 0; }));
+await page.click("#a-save"); await page.waitForTimeout(300);
+check("2B: after saving, the next steps for this infrastructure", (await page.locator("#a-next").isVisible()) && /Align it to the principles \(1B\)/.test(await page.locator("#a-next").innerText()) && /spii-1b-principles-alignment-tool\/#report=/.test(await page.locator("#a-next a").first().getAttribute("href")));
 
 // ---- 1B: Principles
-await bar().locator("a", { hasText: "Principles" }).click();
+await bar().locator(".spii-journey__steps a", { hasText: "Principles" }).click();
 await page.waitForSelector("#view > *"); await page.waitForTimeout(800);
 const infras = () => page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras);
 let inf = await infras();
@@ -98,30 +101,24 @@ w = await exportFrom(barButton("Export"), "word");
 check("1B: the Word report again, now with the answer in it", w.bytes.subarray(0, 2).toString() === "PK" && w.bytes.includes(Buffer.from("3. Principles")) && w.bytes.includes(Buffer.from("POSI")), String(w.bytes.length));
 check("1B: the overview with the other infrastructures stays (tabs)", (await page.locator("#tabs").count()) === 1);
 
-// ---- 3B: Interoperability
-await bar().locator("a", { hasText: "Interoperability" }).click();
-await page.waitForTimeout(800);
-check("3B: the address of the service is filled in, the check waits for a click", (await page.locator("#live-url").inputValue()) === "https://www.surf.nl/en/services/storage-data-management/research-drive" && !(await page.locator("#detail").isVisible()), await page.locator("#live-url").inputValue());
-check("3B: the table of the other services stays", (await page.locator("#rows tr").count()) >= 16);
-await page.locator("#live button").first().click();
-await page.waitForFunction(() => /Checked in your browser just now/.test(document.querySelector("#detail").textContent), null, { timeout: 30000 });
+// ---- 3B: Interoperability, in the assessment tool (1B's app in its 3B jacket), the same infrastructure
+await bar().locator(".spii-journey__steps a", { hasText: "Interoperability" }).click();
+await page.waitForSelector("#i-check-run"); await page.waitForTimeout(500);
+check("3B: the same infrastructure opens in the assessment tool, its address filled in, the check waits for a click", (await infras()).length === 1 && (await page.locator("#i-check-addr").inputValue()) === "https://www.surf.nl/en/services/storage-data-management/research-drive" && (await page.locator(".p-row").count()) === 36 && !(await doneSteps()).includes("Interoperability"), await page.locator("#i-check-addr").inputValue());
+await page.click("#i-check-run");
+await page.waitForFunction(() => /answers filled in from the checks/.test([...document.querySelectorAll(".toast")].map((t) => t.textContent).join(" ")), null, { timeout: 30000 });
 await page.evaluate(() => window.scrollTo(0, 0)); await shot("3-3b");
-check("3B: the result carries the service's name; Interoperability is done", (await page.locator("#detail h2").innerText()) === "Research Drive" && (await doneSteps()).includes("Interoperability"), await page.locator("#detail h2").innerText());
-check("3B: the check is kept in this browser's table, marked and selected", (await page.locator("#rows tr:has(.mine-tag)").count()) === 1 && (await page.locator("#rows tr.sel .name").innerText()) === "Research Drive" && new URL(page.url()).hash === "#mine-research-drive", page.url());
-
-// ---- 3B's assessment form: the checks fill in the answers, a person answers the rest; 1B stays on the principles
-await page.locator("#detail [data-fill]").click();
-await page.locator('#detail [data-ans="F1"]').selectOption("progress");
-await page.locator('#detail [data-note="F1"]').fill("DOIs for datasets, not yet for software");
-await page.locator('#detail [data-note="F1"]').dispatchEvent("change");
-const ans3b = await page.evaluate(() => ((JSON.parse(localStorage.getItem("spii-3b.answers.v1")) || {})["surf-node:servicebundle:research-drive"] || {}).answers || {});
-check("3B: the form is filled in from the check, and a person's answer is kept", Object.values(ans3b).some((x) => x.by === "check" && x.level) && ans3b.F1 && ans3b.F1.by === "person" && ans3b.F1.level === "progress", JSON.stringify(ans3b).slice(0, 300));
-check("3B: no link sends the guidelines to 1B any more", (await page.locator('#detail a[href*="spii-1b-principles-alignment-tool"]').count()) === 0);
+check("3B: the checks fill in answers; Interoperability is done; the check is kept for the weekly page", (await doneSteps()).includes("Interoperability") && (await page.evaluate(() => JSON.parse(localStorage.getItem("spii-3b.browser-checks.v1") || "[]").length)) === 1);
+// a person answers F1 (the tool saves as it goes; here straight into its store, then a reload)
+await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("spii-alignment-poc.v1")); d.infras[0].alignments["spii-interop"]["spii-f1"] = { level: "progress", note: "DOIs for datasets, not yet for software" }; localStorage.setItem("spii-alignment-poc.v1", JSON.stringify(d)); });
+await page.reload({ waitUntil: "networkidle" }); await page.waitForSelector("#i-check-run");
+const ans3b = await page.evaluate(() => ((JSON.parse(localStorage.getItem("spii-dossier.parts.v1")) || {})["surf-node:servicebundle:research-drive"] || {}).interoperability.answers);
+check("3B: the answers go into the joint summary: from the checks, and the person's own", Object.values(ans3b).some((x) => x.by === "check" && x.level) && ans3b.F1 && ans3b.F1.by === "person" && ans3b.F1.level === "progress", JSON.stringify(ans3b).slice(0, 300));
 const answer = JSON.stringify(inf = (await infras())[0].alignments.posi);
 
-// ---- back in 2B: all four done; the bar is text, whatever the name
+// ---- back in 2B: all three done; the bar is text, whatever the name
 await page.goto(T2B, { waitUntil: "networkidle" });
-check("2B: all four steps done", JSON.stringify(await doneSteps()) === '["Describe","Map","Principles","Interoperability"]', JSON.stringify(await doneSteps()));
+check("2B: all three steps done", JSON.stringify(await doneSteps()) === '["Describe","Principles","Interoperability"]' && /All three steps done/.test(await bar().innerText()), JSON.stringify(await doneSteps()));
 
 // ---- the joint summary: the same Export in every tool, in four formats
 const SID = "surf-node:servicebundle:research-drive";
@@ -144,8 +141,9 @@ await page.waitForSelector("iframe.spii-print-frame", { state: "attached" });
 const printed = await page.evaluate(() => document.querySelector("iframe.spii-print-frame").srcdoc);
 if (process.env.SHOTS) { writeFileSync(path.join(process.env.SHOTS, "summary.html"), printed); writeFileSync(path.join(process.env.SHOTS, "summary.docx"), w.bytes); writeFileSync(path.join(process.env.SHOTS, "summary.md"), mdText); }
 check("Summary (1B, print or PDF): a print page with the four parts, in a frame (the page stays as it is)", (printed.match(/<h2>/g) || []).length === 4 && printed.includes("<h1>Research Drive</h1>") && (await page.locator("#view > *").count()) > 0);
-await page.goto(T3B, { waitUntil: "networkidle" });
+await page.goto(T3B, { waitUntil: "networkidle" }); await page.waitForSelector("#view > *");
 const items3b = await menuItems(barButton("Export"));
+await page.goto(T3B + "checks/", { waitUntil: "networkidle" });
 await page.locator('#rows tr:has(.mine-tag) a.name').click(); await page.waitForTimeout(500);
 const items3bDetail = await menuItems(page.locator("#detail [data-export-summary]"));
 check("Export: the same menu in 2B, 1B and 3B, in the bar and in the details (Word, PDF, JSON, Markdown)", [items1b, items3b, itemsDetail, items3bDetail].every((i) => JSON.stringify(i) === JSON.stringify(items2b)) && items2b.length === 4 && /Word/.test(items2b[0]), JSON.stringify([items2b, items1b, items3b, itemsDetail, items3bDetail]));
@@ -164,13 +162,13 @@ await p2.waitForTimeout(800);
 const inf2 = await p2.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras);
 check("Import (1B's own Import): the principles come back, with the service id and the answer", inf2.length === 1 && inf2[0].serviceId === SID && Object.entries(JSON.parse(answer)).every(([pid, x]) => (inf2[0].alignments.posi[pid] || {}).level === x.level), JSON.stringify(inf2.map((i) => [i.name, i.serviceId, i.alignments.posi])) + " expected " + answer);
 check("Import: the journey continues with the service", (await p2.locator("#journey").isVisible()) && (await p2.locator("#journey").innerText()).includes("Research Drive"));
-await p2.goto(T3B, { waitUntil: "networkidle" });
+await p2.goto(T3B + "checks/", { waitUntil: "networkidle" });
 check("Import: the interoperability check is in 3B's table, as a check in this browser", (await p2.locator("#rows tr:has(.mine-tag)").count()) === 1 && (await p2.locator("#rows tr:has(.mine-tag) .name").innerText()) === "Research Drive");
-const ans2 = await p2.evaluate(() => ((JSON.parse(localStorage.getItem("spii-3b.answers.v1")) || {})["surf-node:servicebundle:research-drive"] || {}).answers || {});
-check("Import: the answers of 3B's form come back too", ans2.F1 && ans2.F1.level === "progress" && ans2.F1.by === "person" && /not yet for software/.test(ans2.F1.note), JSON.stringify(ans2).slice(0, 200));
+const ans2 = await p2.evaluate(() => (JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras[0].alignments["spii-interop"] || {}));
+check("Import: a person's interoperability answers come back too (the checks run again in 3B)", ans2["spii-f1"] && ans2["spii-f1"].level === "progress" && /not yet for software/.test(ans2["spii-f1"].note) && !Object.values(ans2).some((x) => /^Checked automatically by SPII 3B\./.test(x.note || "")), JSON.stringify(ans2).slice(0, 200));
 await p2.goto(T2B + "#research-drive", { waitUntil: "networkidle" });
 const pendingLeft = await p2.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem("spii-dossier.pending.v1") || "{}")));
-check("Import: the description is the published one (no copy); nothing waits any more", (await p2.locator("#d-title").innerText()) === "Research Drive" && pendingLeft === "{}" && (await p2.evaluate(() => (JSON.parse(localStorage.getItem("eosc-catalogue.mine.v1")) || []).length)) === 0, pendingLeft);
+check("Import: the description comes back as it was exported (here the copy saved in this browser in 2B); nothing waits any more", (await p2.locator("#d-title").innerText()) === "Research Drive" && pendingLeft === "{}" && (await p2.evaluate(() => (JSON.parse(localStorage.getItem("eosc-catalogue.mine.v1")) || []).filter((b) => b.id === "surf-node:servicebundle:research-drive").length)) === 1, pendingLeft);
 
 // ---- a hostile summary: imported through the bar, shown and exported as text only
 const X = `"'><img src=x onerror="window.__x=1"><svg onload="window.__x=2">`;
@@ -181,14 +179,14 @@ evil.principles.frameworks[0].title = X; evil.principles.frameworks[0].sections[
 evil.interoperability.answers = { F1: { level: "compliant", note: X, by: "person", title: X }, ["F2" + X]: { level: "compliant", note: X }, F3: { level: X, note: "x" } };
 evil.interoperability.report.name = X; Object.values(evil.interoperability.report.guidelinesResults).forEach((g) => { g.title = X; (g.checks || []).forEach((c) => { c.observed = X; }); });
 writeFileSync(dossierFile, JSON.stringify(evil));
-await p2.goto(T3B, { waitUntil: "networkidle" });
+await p2.goto(T3B, { waitUntil: "networkidle" }); await p2.waitForSelector("#view > *");
 await p2.locator("#journey .spii-journey__actions button", { hasText: "Import" }).click();
 await p2.setInputFiles("#spii-import input[type=file]", dossierFile);
 await p2.waitForTimeout(800);
 await p2.reload({ waitUntil: "networkidle" });
-await p2.locator("#rows tr:has(.mine-tag) a.name").first().click(); await p2.waitForSelector('#detail [data-note="F1"]');
-const form3b = await p2.evaluate(() => ({ x: window.__x, img: document.querySelectorAll("#detail img").length, f1: document.querySelector('#detail [data-note="F1"]').value, f3: document.querySelector('#detail [data-ans="F3"]').value }));
-check("Hostile summary in 3B's form: the person's own answer stays, a bad level or id is dropped, nothing runs", form3b.x === undefined && !form3b.img && /not yet for software/.test(form3b.f1) && form3b.f3 === "", JSON.stringify(form3b));
+await p2.waitForSelector("#view > *");
+const form3b = await p2.evaluate(() => { const a = JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras[0].alignments["spii-interop"]; return { x: window.__x, img: document.querySelectorAll("#view img[onerror], #view svg[onload]").length, f1: a["spii-f1"].note, f3: (a["spii-f3"] || {}).level || "", ids: Object.keys(a).filter((k) => !/^spii-[a-z]+\d+(-\d+)?$/.test(k)) }; });
+check("Hostile summary in 3B's tool: the person's own answer stays, a bad level or id is dropped, nothing runs", form3b.x === undefined && !form3b.img && /not yet for software/.test(form3b.f1) && form3b.f3 === "" && !form3b.ids.length, JSON.stringify(form3b));
 await p2.locator("#journey .spii-journey__actions button", { hasText: "Export" }).click(); await p2.locator('#spii-export-menu [data-export="print"]').click();
 await p2.waitForSelector("iframe.spii-print-frame", { state: "attached" });
 const evilPrint = await p2.evaluate(() => document.querySelector("iframe.spii-print-frame").srcdoc);
