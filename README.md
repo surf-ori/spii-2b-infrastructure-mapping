@@ -20,7 +20,7 @@ The page uses the shared [SPII design system](https://surf-ori.github.io/spii-de
 
 ## Two routes
 
-The catalogue ([the site](https://surf-ori.github.io/spii-2b-infrastructure-mapping/)) is the route for researchers: find services along the stages of research. [`providers/`](https://surf-ori.github.io/spii-2b-infrastructure-mapping/providers/) is the route for infrastructure providers, in three steps, each in its own tool and each with its GORC elements (from the design system's `spii-deliverables.json`):
+The catalogue ([the site](https://surf-ori.github.io/spii-2b-infrastructure-mapping/)) is the route for researchers: find services along the stages of research. [`providers/`](https://surf-ori.github.io/spii-2b-infrastructure-mapping/providers/) is the route for infrastructure providers, in three steps, each with its GORC elements (from the design system's `spii-deliverables.json`). Since December 2026 the three steps are one app, [SPII's one app](https://surf-ori.github.io/spii-1b-principles-alignment-tool/#add) (1B's page, also at 3B's address): its Overview is the same catalogue, "+ Add infrastructure" these three steps, and each infrastructure opened there has them as its own tabs. This site's links for providers go there:
 
 1. **Describe your infrastructure** (make it visible in EOSC), here in 2B: services & tools, ICT infrastructure (compute, storage, AAI), research objects.
 2. **Align your infrastructure to POSI** (make it governed and sustainable), in [1B](https://surf-ori.github.io/spii-1b-principles-alignment-tool/): governance, engagement (researcher-centric), human capacity, rules of participation & access, sustainability.
