@@ -66,7 +66,7 @@ const current = () => bar().locator('a[aria-current="step"] .spii-journey__label
 // the one app (1B's page, and 3B's jacket of it): each infrastructure has the three steps as its own tabs, and its Export
 const appStep = () => page.locator('.i-step[aria-current="step"]').getAttribute("data-step");
 const appDone = (st) => page.locator(`.i-step[data-step="${st}"].done`).count().then((n) => n === 1);
-const appExport = () => page.locator("#i-summary-export");
+const appExport = () => page.locator("#btn-export"); // in an infrastructure of the catalogue: the joint summary
 
 // ---- 2B: a service's detail starts the journey
 await page.goto(T2B + "#research-drive", { waitUntil: "networkidle" });
@@ -138,14 +138,14 @@ check("Summary (2B detail, Markdown): the four parts, with tables", x.name.endsW
 const part3 = mdText.slice(mdText.indexOf("## 3. Principles"), mdText.indexOf("## 4. Interoperability")), part4 = mdText.slice(mdText.indexOf("## 4. Interoperability"));
 check("Summary: interoperability is one part (3B's check and a person's answer in 3B per recommendation), not also under Principles", !/SPII Interoperability/.test(part3) && /POSI/.test(part3) && part4.includes("| Recommendation | Checked automatically (3B) | Assessed by a person (3B) | Observed, or notes |") && part4.includes("for a person") && /\| G1\.1 /.test(part4) && /\| F1 [^|]*\| for a person \| \*\*Making progress\*\* \| DOIs for datasets, not yet for software \|/.test(part4), part3.slice(0, 200) + " ... " + part4.slice(0, 300));
 await page.evaluate(() => document.querySelector("#detail").close());
-await page.goto(T1B + "#research-drive/principles", { waitUntil: "load" }); await page.waitForSelector("#i-summary-export"); await page.waitForTimeout(600);
+await page.goto(T1B + "#research-drive/principles", { waitUntil: "load" }); await page.waitForSelector(".i-stepbar"); await page.waitForTimeout(600);
 const items1b = await menuItems(appExport());
 await appExport().click(); await page.locator('#spii-export-menu [data-export="print"]').click();
 await page.waitForSelector("iframe.spii-print-frame", { state: "attached" });
 const printed = await page.evaluate(() => document.querySelector("iframe.spii-print-frame").srcdoc);
 if (process.env.SHOTS) { writeFileSync(path.join(process.env.SHOTS, "summary.html"), printed); writeFileSync(path.join(process.env.SHOTS, "summary.docx"), w.bytes); writeFileSync(path.join(process.env.SHOTS, "summary.md"), mdText); }
 check("Summary (1B, print or PDF): a print page with the four parts, in a frame (the page stays as it is)", (printed.match(/<h2>/g) || []).length === 4 && printed.includes("<h1>Research Drive</h1>") && (await page.locator("#view > *").count()) > 0);
-await page.goto(T3B + "#research-drive", { waitUntil: "networkidle" }); await page.waitForSelector("#i-summary-export");
+await page.goto(T3B + "#research-drive", { waitUntil: "networkidle" }); await page.waitForSelector(".i-stepbar");
 check("3B's address opens the infrastructure on its Interoperability step", (await appStep()) === "interop");
 const items3b = await menuItems(appExport());
 await page.goto(T3B + "checks/", { waitUntil: "networkidle" });
@@ -189,10 +189,10 @@ await p2.click("#btn-import");
 await p2.setInputFiles("#drop-input", dossierFile);
 await p2.waitForTimeout(800);
 await p2.goto(T3B + "#research-drive", { waitUntil: "networkidle" }); await p2.reload({ waitUntil: "networkidle" });
-await p2.waitForSelector("#i-summary-export");
+await p2.waitForSelector(".i-stepbar");
 const form3b = await p2.evaluate(() => { const a = JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras[0].alignments["spii-interop"]; return { x: window.__x, img: document.querySelectorAll("#view img[onerror], #view svg[onload]").length, f1: a["spii-f1"].note, f3: (a["spii-f3"] || {}).level || "", ids: Object.keys(a).filter((k) => !/^spii-[a-z]+\d+(-\d+)?$/.test(k)) }; });
 check("Hostile summary in 3B's tool: the person's own answer stays, a bad level or id is dropped, nothing runs", form3b.x === undefined && !form3b.img && /not yet for software/.test(form3b.f1) && form3b.f3 === "" && !form3b.ids.length, JSON.stringify(form3b));
-await p2.locator("#i-summary-export").click(); await p2.locator('#spii-export-menu [data-export="print"]').click();
+await p2.locator("#btn-export").click(); await p2.locator('#spii-export-menu [data-export="print"]').click();
 await p2.waitForSelector("iframe.spii-print-frame", { state: "attached" });
 const evilPrint = await p2.evaluate(() => document.querySelector("iframe.spii-print-frame").srcdoc);
 const frameScripts = await p2.evaluate(() => { const d = document.querySelector("iframe.spii-print-frame").contentDocument; return d ? d.querySelectorAll("img, svg, script, [onload], [onerror]").length : -1; });
