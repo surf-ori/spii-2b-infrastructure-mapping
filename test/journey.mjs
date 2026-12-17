@@ -87,6 +87,8 @@ check("2B: the bar stays in view while scrolling down the form", await page.eval
 await page.click("#a-save"); await page.waitForTimeout(300);
 check("2B: after saving, the next steps for this infrastructure", (await page.locator("#a-next").isVisible()) && /Align it to the principles \(1B\)/.test(await page.locator("#a-next").innerText()) && /spii-1b-principles-alignment-tool\/#report=/.test(await page.locator("#a-next a").first().getAttribute("href")));
 
+// the one app in expert mode: its Export is the joint summary's menu (in simple mode: Save to Word and Send to share)
+await page.evaluate(() => { const k = "spii-alignment-poc.v1"; const d = JSON.parse(localStorage.getItem(k) || '{"infras":[]}'); d.settings = Object.assign({}, d.settings, { expert: true }); localStorage.setItem(k, JSON.stringify(d)); });
 // ---- 1B: Principles
 await bar().locator(".spii-journey__steps a", { hasText: "Principles" }).click();
 await page.waitForSelector("#view > *"); await page.waitForTimeout(800);
@@ -97,7 +99,8 @@ check("1B: the one app opens it on its Principles step, Describe done; no second
 // the Word report at any moment, before any answer too
 let w = await exportFrom(appExport(), "word");
 check("1B: the Word report downloads at any moment (before answering): Export, Word", w.name.endsWith(".docx") && w.bytes.subarray(0, 2).toString() === "PK", w.name);
-await page.locator(".lvl").first().click();
+await page.locator(".p-row .refl-chip").first().click(); // the principles: a reflection (the scale is off by default)
+await page.locator(".p-row textarea.note").first().fill("Our board has members from the communities we serve.");
 await page.waitForTimeout(300);
 check("1B: one answer marks Principles done (the step, and the journey)", (await appDone("principles")) && (await page.evaluate(() => JSON.parse(localStorage.getItem("spii-journey.v1")).done.align)) === true);
 await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(200); await shot("2-1b");
@@ -110,7 +113,7 @@ await page.click('.i-step[data-step="interop"]');
 await page.waitForSelector("#i-check-run"); await page.waitForTimeout(500);
 check("3B: the same infrastructure opens in the assessment tool, its address filled in, the check waits for a click", (await infras()).length === 1 && (await page.locator("#i-check-addr").inputValue()) === "https://www.surf.nl/en/services/storage-data-management/research-drive" && (await page.locator(".p-row").count()) === 36 && !(await doneSteps()).includes("Interoperability"), await page.locator("#i-check-addr").inputValue());
 await page.click("#i-check-run");
-await page.waitForFunction(() => /answers filled in from the checks/.test([...document.querySelectorAll(".toast")].map((t) => t.textContent).join(" ")), null, { timeout: 30000 });
+await page.waitForFunction(() => /Checked (in your browser|by SPII 3B's checks API): /.test([...document.querySelectorAll(".toast")].map((t) => t.textContent).join(" ")), null, { timeout: 30000 });
 await page.evaluate(() => window.scrollTo(0, 0)); await shot("3-3b");
 check("3B: the checks fill in answers; Interoperability is done; the check is kept for the weekly page", (await appDone("interop")) && (await page.evaluate(() => JSON.parse(localStorage.getItem("spii-journey.v1")).done.check)) === true && (await page.evaluate(() => JSON.parse(localStorage.getItem("spii-3b.browser-checks.v1") || "[]").length)) === 1);
 // a person answers F1 (the tool saves as it goes; here straight into its store, then a reload)
@@ -121,7 +124,7 @@ check("3B: the answers go into the joint summary: from the checks, and the perso
 const answer = JSON.stringify(inf = (await infras())[0].alignments.posi);
 
 // ---- back in 2B: all three done; the bar is text, whatever the name
-await page.goto(T2B, { waitUntil: "networkidle" });
+await page.goto(T2B + "?catalogue", { waitUntil: "networkidle" });
 check("2B: all three steps done", JSON.stringify(await doneSteps()) === '["Describe","Principles","Interoperability"]' && /All three steps done/.test(await bar().innerText()), JSON.stringify(await doneSteps()));
 
 // ---- the joint summary: the same Export in every tool, in four formats
@@ -161,11 +164,12 @@ await ctx2.route("**/*", serve);
 const p2 = await ctx2.newPage();
 p2.on("pageerror", (e) => errors.push("fresh browser " + p2.url().split("#")[0] + ": " + e.message));
 await p2.goto(T1B, { waitUntil: "load" }); await p2.waitForSelector("#view > *"); await p2.waitForTimeout(600);
+if (!(await p2.locator("#btn-import").isVisible())) { await p2.click("#btn-settings"); await p2.check("#st-expert"); await p2.keyboard.press("Escape"); } // Import is expert mode's
 await p2.click("#btn-import");
 await p2.setInputFiles("#drop-input", dossierFile);
 await p2.waitForTimeout(800);
 const inf2 = await p2.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras);
-check("Import (1B's own Import): the principles come back, with the service id and the answer", inf2.length === 1 && inf2[0].serviceId === SID && Object.entries(JSON.parse(answer)).every(([pid, x]) => (inf2[0].alignments.posi[pid] || {}).level === x.level), JSON.stringify(inf2.map((i) => [i.name, i.serviceId, i.alignments.posi])) + " expected " + answer);
+check("Import (1B's own Import): the principles come back, with the service id and the answer", inf2.length === 1 && inf2[0].serviceId === SID && Object.entries(JSON.parse(answer)).every(([pid, x]) => ((inf2[0].alignments.posi[pid] || {}).level || null) === (x.level || null) && ((inf2[0].alignments.posi[pid] || {}).note || "") === (x.note || "")), JSON.stringify(inf2.map((i) => [i.name, i.serviceId, i.alignments.posi])) + " expected " + answer);
 check("Import: the infrastructure is a tab of the one app, linked to the service", (await p2.locator(".tab", { hasText: "Research Drive" }).count()) === 1);
 await p2.goto(T3B + "checks/", { waitUntil: "networkidle" });
 check("Import: the interoperability check is in 3B's table, as a check in this browser", (await p2.locator("#rows tr:has(.mine-tag)").count()) === 1 && (await p2.locator("#rows tr:has(.mine-tag) .name").innerText()) === "Research Drive");
@@ -185,6 +189,7 @@ evil.interoperability.answers = { F1: { level: "compliant", note: X, by: "person
 evil.interoperability.report.name = X; Object.values(evil.interoperability.report.guidelinesResults).forEach((g) => { g.title = X; (g.checks || []).forEach((c) => { c.observed = X; }); });
 writeFileSync(dossierFile, JSON.stringify(evil));
 await p2.goto(T3B, { waitUntil: "networkidle" }); await p2.waitForSelector("#view > *");
+if (!(await p2.locator("#btn-import").isVisible())) { await p2.click("#btn-settings"); await p2.check("#st-expert"); await p2.keyboard.press("Escape"); } // Import is expert mode's
 await p2.click("#btn-import");
 await p2.setInputFiles("#drop-input", dossierFile);
 await p2.waitForTimeout(800);
