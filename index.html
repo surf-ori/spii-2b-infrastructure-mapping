@@ -2,6 +2,11 @@
 <html lang="en" data-accent="2b" data-skin="spii">
 <head>
 <meta charset="UTF-8">
+<script>
+  // Since December 2026 this address lands on SPII's one app (feedback: this page was too complicated as a landing
+  // page): its "+ Add infrastructure". A link to a service (#<slug>, #edit=, #map=) or with a query still opens this page.
+  if (!location.hash && !location.search) location.replace("https://surf-ori.github.io/spii-1b-principles-alignment-tool/#add");
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SPII 2B: Mapping of Infrastructures &amp; Infrastructure development projects</title>
 <meta name="description" content="Describe an Open Science infrastructure, place it on the research landscape, and go on to the principles (1B) and interoperability (3B).">
